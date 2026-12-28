@@ -1,6 +1,7 @@
 .alert {
   display: flex;
   align-items: flex-start;
+  justify-content: space-between;
   gap: var(--space-3);
   padding: 0.75rem 0.95rem;
   border-radius: var(--radius-md);
@@ -9,9 +10,37 @@
   line-height: 1.45;
 }
 
+.alert-body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
 .alert-icon {
   flex-shrink: 0;
   margin-top: 2px;
+}
+
+.alert-dismiss-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: currentColor;
+  opacity: 0.7;
+  cursor: pointer;
+  transition: opacity var(--transition-fast), background-color var(--transition-fast);
+}
+
+.alert-dismiss-btn:hover {
+  opacity: 1;
+  background-color: rgba(15, 23, 42, 0.06);
 }
 
 .alert-success {

@@ -67,6 +67,7 @@ export function Register() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (submitting) return
     setFormError(null)
     setSuccessMessage(null)
 

@@ -172,12 +172,16 @@ export function Dashboard() {
 
         {copyMessage && (
           <div style={{ marginBottom: '1rem' }}>
-            <Alert variant={copyMessage.variant}>{copyMessage.text}</Alert>
+            <Alert variant={copyMessage.variant} onDismiss={() => setCopyMessage(null)}>
+              {copyMessage.text}
+            </Alert>
           </div>
         )}
 
         {error && (
-          <Alert variant="error">{error}</Alert>
+          <Alert variant="error" onDismiss={() => setError(null)}>
+            {error}
+          </Alert>
         )}
 
         {!error && loading && (
