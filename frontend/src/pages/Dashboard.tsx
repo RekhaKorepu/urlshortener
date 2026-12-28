@@ -5,17 +5,89 @@ import {
   PlusCircle,
   Settings,
 } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Alert } from '../components/common/Alert'
 import { Button } from '../components/common/Button'
 import { EmptyState } from '../components/common/EmptyState'
-import { Input } from '../components/common/Input'
+import { UrlForm } from '../components/url/UrlForm'
+import { UrlTable } from '../components/url/UrlTable'
 import { useAuth } from '../hooks/useAuth'
+import { ApiError } from '../services/api'
+import { urlService } from '../services/urlService'
+import type { ShortenedUrl } from '../types/url.types'
 import './Dashboard.css'
+
+const RECENT_LIMIT = 5
 
 export function Dashboard() {
   const { user } = useAuth()
   const firstName = user?.name.trim().split(/\s+/)[0] || 'there'
+
+  const [urls, setUrls] = useState<ShortenedUrl[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [copyMessage, setCopyMessage] = useState<{ variant: 'success' | 'error'; text: string } | null>(null)
+
+  const loadUrls = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const data = await urlService.getAllUrls()
+      const sorted = [...data].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      )
+      setUrls(sorted.slice(0, RECENT_LIMIT))
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message)
+      } else {
+        setError('Unable to load recent URLs.')
+      }
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    urlService
+      .getAllUrls()
+      .then((data) => {
+        if (!active) return
+        const sorted = [...data].sort(
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        )
+        setUrls(sorted.slice(0, RECENT_LIMIT))
+      })
+      .catch((err) => {
+        if (!active) return
+        if (err instanceof ApiError) {
+          setError(err.message)
+        } else {
+          setError('Unable to load recent URLs.')
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const handleCopyFeedback = (ok: boolean) => {
+    if (ok) {
+      setCopyMessage({ variant: 'success', text: 'Short URL copied to clipboard.' })
+    } else {
+      setCopyMessage({
+        variant: 'error',
+        text: 'Could not copy automatically. Please copy the URL manually.',
+      })
+    }
+    setTimeout(() => setCopyMessage(null), 2500)
+  }
 
   return (
     <div className="dashboard">
@@ -23,15 +95,14 @@ export function Dashboard() {
         <div className="dashboard-welcome-text">
           <h2>Welcome back, {firstName}</h2>
           <p>
-            You are signed in to Linkly with JWT-protected access. Create and
-            manage your shortened URLs from this workspace once the URL
-            management endpoints are connected.
+            Create new short links quickly or open My URLs to search, edit, and
+            manage your saved links.
           </p>
         </div>
 
         <Link to="/urls">
           <Button variant="primary">
-            View My URLs
+            Manage My URLs
             <ArrowRight size={16} aria-hidden="true" />
           </Button>
         </Link>
@@ -42,30 +113,11 @@ export function Dashboard() {
           <div className="section-header">
             <h3 id="create-url-heading" className="section-title">
               <PlusCircle size={20} className="section-title-icon" aria-hidden="true" />
-              Shorten a URL
+              Quick URL Shortener
             </h3>
           </div>
 
-          <div className="shorten-form-preview">
-            <Alert variant="info">
-              URL shortening API integration is scheduled for the next
-              milestone. No backend URL controller is present in this branch
-              yet.
-            </Alert>
-
-            <div className="shorten-form-row">
-              <Input
-                label="Original Long URL"
-                type="url"
-                placeholder="https://example.com/very/long/path"
-                icon={<Link2 size={16} />}
-                disabled
-              />
-              <Button variant="primary" disabled>
-                Create Short Link
-              </Button>
-            </div>
-          </div>
+          <UrlForm compact onCreated={() => void loadUrls()} />
         </section>
 
         <section className="card" aria-labelledby="quick-nav-heading">
@@ -84,7 +136,7 @@ export function Dashboard() {
                 <div>
                   <div className="quick-nav-title">My URLs</div>
                   <div className="quick-nav-subtitle">
-                    Browse and manage your shortened links
+                    Search, edit, copy, and delete your links
                   </div>
                 </div>
               </div>
@@ -115,14 +167,41 @@ export function Dashboard() {
             <Link2 size={20} className="section-title-icon" aria-hidden="true" />
             Recent URLs
           </h3>
-          <Link to="/urls">Go to My URLs</Link>
+          <Link to="/urls">View all</Link>
         </div>
 
-        <EmptyState
-          icon={<Link2 size={22} />}
-          title="No shortened URLs loaded yet"
-          description="URL management integration will be connected in the next milestone. Real records from your PostgreSQL database will appear here once enabled."
-        />
+        {copyMessage && (
+          <div style={{ marginBottom: '1rem' }}>
+            <Alert variant={copyMessage.variant}>{copyMessage.text}</Alert>
+          </div>
+        )}
+
+        {error && (
+          <Alert variant="error">{error}</Alert>
+        )}
+
+        {!error && loading && (
+          <div className="loading-state" role="status" aria-live="polite">
+            <span className="spinner" aria-hidden="true" />
+            <span>Loading recent URLs...</span>
+          </div>
+        )}
+
+        {!error && !loading && urls.length === 0 && (
+          <EmptyState
+            icon={<Link2 size={22} />}
+            title="No shortened URLs yet"
+            description="Create your first short link above and it will appear right here."
+          />
+        )}
+
+        {!error && !loading && urls.length > 0 && (
+          <UrlTable
+            urls={urls}
+            showActions={false}
+            onCopyFeedback={handleCopyFeedback}
+          />
+        )}
       </section>
     </div>
   )

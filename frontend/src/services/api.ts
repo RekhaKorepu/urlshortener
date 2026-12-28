@@ -107,7 +107,11 @@ export async function apiRequest<T>(
         errorPayload?.message ??
         (response.status === 401
           ? 'Your session has expired. Please sign in again.'
-          : 'Request could not be completed.'),
+          : response.status === 403
+            ? 'You do not have permission to perform this action.'
+            : response.status === 404
+              ? 'The requested resource was not found.'
+              : 'Request could not be completed.'),
       fieldErrors: errorPayload?.fieldErrors,
     })
 
