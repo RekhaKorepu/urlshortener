@@ -72,9 +72,15 @@ export function UrlTable({
                   </td>
                   <td>
                     <div className="url-short-group">
-                      <span className="url-short-text" title={fullShortUrl}>
+                      <a
+                        href={fullShortUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="url-short-text"
+                        title={`Open ${fullShortUrl}`}
+                      >
                         {fullShortUrl}
-                      </span>
+                      </a>
                       <button
                         type="button"
                         className={`icon-action-btn${isCopied ? ' is-copied' : ''}`}
@@ -92,7 +98,11 @@ export function UrlTable({
                   <td>
                     <span className="url-date">
                       {formatDateTime(url.expiresAt)}
-                      {expired && <span className="url-badge-expired">Expired</span>}
+                      {expired ? (
+                        <span className="url-badge url-badge-expired">Expired</span>
+                      ) : (
+                        <span className="url-badge url-badge-active">Active</span>
+                      )}
                     </span>
                   </td>
                   {showActions && (
@@ -154,9 +164,15 @@ export function UrlTable({
               <div className="url-mobile-row">
                 <span className="url-mobile-label">Short URL</span>
                 <div className="url-short-group">
-                  <span className="url-short-text" title={fullShortUrl}>
+                  <a
+                    href={fullShortUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="url-short-text"
+                    title={`Open ${fullShortUrl}`}
+                  >
                     {fullShortUrl}
-                  </span>
+                  </a>
                   <button
                     type="button"
                     className={`icon-action-btn${isCopied ? ' is-copied' : ''}`}
@@ -177,7 +193,11 @@ export function UrlTable({
                   <span className="url-mobile-label">Expires</span>
                   <span className="url-date">
                     {formatDateTime(url.expiresAt)}
-                    {expired && <span className="url-badge-expired">Expired</span>}
+                    {expired ? (
+                      <span className="url-badge url-badge-expired">Expired</span>
+                    ) : (
+                      <span className="url-badge url-badge-active">Active</span>
+                    )}
                   </span>
                 </div>
               </div>

@@ -51,6 +51,7 @@ export function Login() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (submitting) return
     setFormError(null)
 
     if (!validate()) {

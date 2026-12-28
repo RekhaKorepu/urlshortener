@@ -57,8 +57,20 @@
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--color-text);
+  color: var(--color-primary);
   word-break: break-all;
+}
+
+.url-result-link:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+}
+
+.url-result-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
 }
 
 @media (max-width: 900px) {
@@ -75,6 +87,21 @@
   }
 
   .url-form-submit .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .url-result-actions {
+    width: 100%;
+  }
+
+  .url-result-actions .btn,
+  .url-result-actions a {
+    flex: 1;
+  }
+
+  .url-result-actions a .btn {
     width: 100%;
   }
 }

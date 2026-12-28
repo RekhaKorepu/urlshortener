@@ -34,6 +34,7 @@ function EditUrlForm({ url, onClose, onSave }: EditUrlFormProps) {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (saving) return
     setFormError(null)
 
     const errors = validateUrlForm(originalUrl, expiresAt)
@@ -65,7 +66,18 @@ function EditUrlForm({ url, onClose, onSave }: EditUrlFormProps) {
 
   return (
     <form className="url-form" onSubmit={handleSubmit} noValidate>
-      {formError && <Alert variant="error">{formError}</Alert>}
+      <div className="url-result-card">
+        <div className="url-result-info">
+          <span className="url-result-label">Short Code</span>
+          <span className="url-result-link">{url.shortCode}</span>
+        </div>
+      </div>
+
+      {formError && (
+        <Alert variant="error" onDismiss={() => setFormError(null)}>
+          {formError}
+        </Alert>
+      )}
 
       <Input
         label="Original URL"

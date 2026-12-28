@@ -153,7 +153,9 @@ export function MyUrls() {
 
         {notification && (
           <div className="my-urls-notification">
-            <Alert variant={notification.variant}>{notification.message}</Alert>
+            <Alert variant={notification.variant} onDismiss={() => setNotification(null)}>
+              {notification.message}
+            </Alert>
           </div>
         )}
 

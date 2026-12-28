@@ -1,4 +1,4 @@
-import { CalendarClock, Check, Copy, Link2, Plus } from 'lucide-react'
+import { CalendarClock, Check, Copy, ExternalLink, Link2, Plus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { ApiError } from '../../services/api'
 import { urlService } from '../../services/urlService'
@@ -32,6 +32,7 @@ export function UrlForm({ compact = false, onCreated }: UrlFormProps) {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (submitting) return
     setFormError(null)
     setSuccessMessage(null)
     setCopied(false)
@@ -85,8 +86,16 @@ export function UrlForm({ compact = false, onCreated }: UrlFormProps) {
 
   return (
     <form className="url-form" onSubmit={handleSubmit} noValidate>
-      {successMessage && <Alert variant="success">{successMessage}</Alert>}
-      {formError && <Alert variant="error">{formError}</Alert>}
+      {successMessage && (
+        <Alert variant="success" onDismiss={() => setSuccessMessage(null)}>
+          {successMessage}
+        </Alert>
+      )}
+      {formError && (
+        <Alert variant="error" onDismiss={() => setFormError(null)}>
+          {formError}
+        </Alert>
+      )}
 
       <div className={`url-form-grid${compact ? ' compact' : ''}`}>
         <Input
@@ -147,21 +156,40 @@ export function UrlForm({ compact = false, onCreated }: UrlFormProps) {
         <div className="url-result-card" role="status" aria-live="polite">
           <div className="url-result-info">
             <span className="url-result-label">Generated Short URL</span>
-            <span className="url-result-link">{getFullShortUrl(createdUrl)}</span>
+            <a
+              href={getFullShortUrl(createdUrl)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="url-result-link"
+            >
+              {getFullShortUrl(createdUrl)}
+            </a>
           </div>
-          <Button variant="secondary" onClick={handleCopy}>
-            {copied ? (
-              <>
-                <Check size={16} aria-hidden="true" />
-                Copied
-              </>
-            ) : (
-              <>
-                <Copy size={16} aria-hidden="true" />
-                Copy URL
-              </>
-            )}
-          </Button>
+          <div className="url-result-actions">
+            <a
+              href={getFullShortUrl(createdUrl)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Button variant="ghost" aria-label="Open short URL in new tab">
+                <ExternalLink size={16} aria-hidden="true" />
+                Open
+              </Button>
+            </a>
+            <Button variant="secondary" onClick={handleCopy}>
+              {copied ? (
+                <>
+                  <Check size={16} aria-hidden="true" />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Copy size={16} aria-hidden="true" />
+                  Copy URL
+                </>
+              )}
+            </Button>
+          </div>
         </div>
       )}
     </form>

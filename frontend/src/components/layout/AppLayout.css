@@ -118,6 +118,7 @@
   background-color: var(--color-sidebar-active);
   color: #ffffff;
   font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
 .sidebar-footer {
